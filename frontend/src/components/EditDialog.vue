@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
-import { useInputFilter } from '../composables/useInputFilter'
+import { filterProductName, filterPrice, filterFeeRate, filterQuantity } from '../composables/useInputFilter'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -8,7 +8,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['confirm', 'cancel'])
-const { filterProductName, filterPrice, filterFeeRate, filterQuantity } = useInputFilter()
 
 const form = ref({
   productName: '',

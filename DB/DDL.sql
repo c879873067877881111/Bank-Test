@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS product (
     no            BIGSERIAL      PRIMARY KEY,
     product_name  VARCHAR(100)   NOT NULL,
     price         DECIMAL(18, 4) NOT NULL,
-    fee_rate      DECIMAL(8, 4)  NOT NULL
+    fee_rate      DECIMAL(5, 4)  NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS like_list (

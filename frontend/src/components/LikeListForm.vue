@@ -1,9 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useInputFilter } from '../composables/useInputFilter'
+import { filterProductName, filterPrice, filterFeeRate, filterQuantity } from '../composables/useInputFilter'
 
 const emit = defineEmits(['saved'])
-const { filterProductName, filterPrice, filterFeeRate, filterQuantity } = useInputFilter()
 
 const initForm = () => ({
   productName: '',
