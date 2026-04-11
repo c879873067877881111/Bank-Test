@@ -1,10 +1,11 @@
 import { ref } from 'vue'
 import { getLikes, addLike, updateLike, deleteLike } from '../api/likeList.js'
 
+const likes = ref([])
+const loading = ref(false)
+const error = ref(null)
+
 export function useLikeList() {
-  const likes = ref([])
-  const loading = ref(false)
-  const error = ref(null)
 
   async function fetchLikes() {
     loading.value = true

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
+import { filterProductName, filterPrice, filterFeeRate, filterQuantity } from '../composables/useInputFilter'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -30,45 +31,22 @@ watch(() => props.item, (val) => {
 
 const feeRatePercent = computed(() => {
   const val = parseFloat(form.value.feeRate)
-  if (isNaN(val) || val < 0 || val > 1) return ''
-  const pct = (val * 100)
+  if (isNaN(val) || val <= 0 || val > 1) return ''
+  const pct = parseFloat((val * 100).toPrecision(12))
   return pct % 1 === 0 ? pct + '%' : pct.toFixed(2).replace(/\.?0+$/, '') + '%'
 })
 
-/** 產品名稱 filter */
-function filterProductName(e) {
-  form.value.productName = e.target.value.replace(/[^a-zA-Z0-9\u4e00-\u9fff\u3400-\u4dbf\s()（）]/g, '')
+function onFilterProductName(e) {
+  form.value.productName = filterProductName(e.target.value)
 }
-
-/** 產品價格 filter */
-function filterPrice(e) {
-  let val = e.target.value.replace(/[^\d.]/g, '')
-  const parts = val.split('.')
-  if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('')
-  if (parts[0].length > 1) {
-    parts[0] = parts[0].replace(/^0+/, '') || '0'
-    val = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : parts[0]
-  }
-  if (parts.length === 2 && parts[1].length > 4) val = parts[0] + '.' + parts[1].substring(0, 4)
-  form.value.price = val
+function onFilterPrice(e) {
+  form.value.price = filterPrice(e.target.value)
 }
-
-/** 手續費率 filter */
-function filterFeeRate(e) {
-  let val = e.target.value.replace(/[^\d.]/g, '')
-  if (val.length > 0 && val[0] !== '0' && val[0] !== '1') val = ''
-  if (val.startsWith('1') && val.length > 1) val = '1'
-  if (val.startsWith('0') && val.length > 1 && val[1] !== '.') val = '0'
-  const parts = val.split('.')
-  if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('')
-  if (parts.length === 2 && parts[1].length > 4) val = parts[0] + '.' + parts[1].substring(0, 4)
-  form.value.feeRate = val
+function onFilterFeeRate(e) {
+  form.value.feeRate = filterFeeRate(e.target.value)
 }
-
-/** 購買數量 filter */
-function filterQuantity(e) {
-  let val = e.target.value.replace(/[^\d]/g, '')
-  if (val === '' || val === '0') val = ''
+function onFilterQuantity(e) {
+  const val = filterQuantity(e.target.value)
   form.value.purchaseQuantity = val === '' ? '' : Number(val)
 }
 
@@ -121,24 +99,24 @@ function handleOverlayClick(e) {
 
           <div class="form-group">
             <label>產品名稱</label>
-            <input v-model="form.productName" type="text" @input="filterProductName" />
+            <input v-model="form.productName" type="text" @input="onFilterProductName" />
           </div>
           <div class="form-row">
             <div class="form-group">
               <label>產品價格</label>
-              <input v-model="form.price" type="text" inputmode="decimal" @input="filterPrice" @focus="cursorToEnd" />
+              <input v-model="form.price" type="text" inputmode="decimal" @input="onFilterPrice" @focus="cursorToEnd" />
             </div>
             <div class="form-group">
               <label>手續費率</label>
               <div class="input-with-hint">
-                <input v-model="form.feeRate" type="text" inputmode="decimal" @input="filterFeeRate" @focus="cursorToEnd" />
+                <input v-model="form.feeRate" type="text" inputmode="decimal" @input="onFilterFeeRate" @focus="cursorToEnd" />
                 <span v-if="feeRatePercent" class="input-hint">{{ feeRatePercent }}</span>
               </div>
             </div>
           </div>
           <div class="form-group">
             <label>購買數量</label>
-            <input v-model="form.purchaseQuantity" type="text" inputmode="numeric" @input="filterQuantity" @focus="cursorToEnd" />
+            <input v-model="form.purchaseQuantity" type="text" inputmode="numeric" @input="onFilterQuantity" @focus="cursorToEnd" />
           </div>
         </div>
 
