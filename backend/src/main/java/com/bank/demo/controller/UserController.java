@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/user")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/current")
+    @GetMapping("/me")
     public ResponseEntity<Map<String, Object>> getCurrentUser() {
         return ResponseEntity.ok(userService.getCurrentUser());
     }

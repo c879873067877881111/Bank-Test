@@ -21,5 +21,5 @@ export function deleteLike(sn) {
 }
 
 export function getCurrentUser() {
-  return api.get('/user/current')
+  return api.get('/users/me')
 }
