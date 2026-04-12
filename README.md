@@ -1,7 +1,7 @@
 # Bank-Test
 
 金融商品喜好紀錄系統，提供使用者新增、查詢、編輯、刪除喜好金融商品功能。
-
+![demo](demo/demo.png)
 ## Framework
 
 - **後端**：Spring Boot 3.5 / Java 17 / JDBC / PostgreSQL
