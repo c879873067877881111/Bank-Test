@@ -81,14 +81,14 @@ public class LikeListControllerTest {
 
     @Transactional
     @Test
-    public void delete_notFound_shouldReturnError() throws Exception {
+    public void delete_notFound_shouldReturn404() throws Exception {
         mockMvc.perform(delete("/api/likes/{sn}", 9999))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Transactional
     @Test
-    public void update_notFound_shouldReturnError() throws Exception {
+    public void update_notFound_shouldReturn404() throws Exception {
         String json = """
                 {"productName": "基金", "price": 5000, "feeRate": 0.05, "purchaseQuantity": 3}
                 """;
@@ -96,7 +96,7 @@ public class LikeListControllerTest {
         mockMvc.perform(put("/api/likes/{sn}", 9999)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test

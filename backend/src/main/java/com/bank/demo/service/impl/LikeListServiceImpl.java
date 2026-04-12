@@ -1,10 +1,12 @@
 package com.bank.demo.service.impl;
 
 import com.bank.demo.dao.LikeListDao;
+import com.bank.demo.exception.DataNotFoundException;
 import com.bank.demo.model.dto.LikeListRequest;
 import com.bank.demo.model.dto.LikeListResponse;
 import com.bank.demo.service.LikeListService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,18 +41,26 @@ public class LikeListServiceImpl implements LikeListService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long sn) {
-        likeListDao.delete(sn);
+        try {
+            likeListDao.delete(sn);
+        } catch (DataAccessException e) {
+            throw new DataNotFoundException("找不到喜好清單: " + sn);
+        }
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(Long sn, LikeListRequest request) {
-        likeListDao.update(
-                sn,
-                request.getProductName(),
-                request.getPrice(),
-                request.getFeeRate(),
-                request.getPurchaseQuantity()
-        );
+        try {
+            likeListDao.update(
+                    sn,
+                    request.getProductName(),
+                    request.getPrice(),
+                    request.getFeeRate(),
+                    request.getPurchaseQuantity()
+            );
+        } catch (DataAccessException e) {
+            throw new DataNotFoundException("找不到喜好清單: " + sn);
+        }
     }
 }

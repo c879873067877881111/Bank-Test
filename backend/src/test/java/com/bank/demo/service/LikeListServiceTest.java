@@ -1,6 +1,7 @@
 package com.bank.demo.service;
 
 import com.bank.demo.config.TestcontainersConfig;
+import com.bank.demo.exception.DataNotFoundException;
 import com.bank.demo.model.dto.LikeListRequest;
 import com.bank.demo.model.dto.LikeListResponse;
 import org.junit.jupiter.api.Test;
@@ -57,7 +58,7 @@ public class LikeListServiceTest {
     @Transactional
     @Test
     public void delete_notFound_shouldThrowException() {
-        assertThrows(Exception.class, () -> likeListService.delete(9999L));
+        assertThrows(DataNotFoundException.class, () -> likeListService.delete(9999L));
     }
 
     @Transactional
@@ -69,7 +70,7 @@ public class LikeListServiceTest {
         request.setFeeRate(BigDecimal.valueOf(0.01));
         request.setPurchaseQuantity(1);
 
-        assertThrows(Exception.class, () -> likeListService.update(9999L, request));
+        assertThrows(DataNotFoundException.class, () -> likeListService.update(9999L, request));
     }
 
     @Transactional
