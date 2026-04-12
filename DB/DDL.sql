@@ -1,4 +1,3 @@
--- 使用者資料表
 CREATE TABLE IF NOT EXISTS "user" (
     user_id     VARCHAR(10)  PRIMARY KEY,
     user_name   VARCHAR(50)  NOT NULL,
@@ -6,7 +5,6 @@ CREATE TABLE IF NOT EXISTS "user" (
     account     VARCHAR(30)  NOT NULL
 );
 
--- 產品資料表
 CREATE TABLE IF NOT EXISTS product (
     no            BIGSERIAL      PRIMARY KEY,
     product_name  VARCHAR(100)   NOT NULL,
@@ -14,7 +12,6 @@ CREATE TABLE IF NOT EXISTS product (
     fee_rate      DECIMAL(8, 4)  NOT NULL
 );
 
--- 喜好清單
 CREATE TABLE IF NOT EXISTS like_list (
     sn                BIGSERIAL      PRIMARY KEY,
     user_id           VARCHAR(10)    NOT NULL REFERENCES "user"(user_id),
@@ -23,6 +20,7 @@ CREATE TABLE IF NOT EXISTS like_list (
     total_fee         DECIMAL(18, 4) NOT NULL,
     total_amount      DECIMAL(18, 4) NOT NULL,
     is_deleted        BOOLEAN        NOT NULL DEFAULT FALSE,
+    created_at        TIMESTAMP      NOT NULL DEFAULT NOW(),
     deleted_at        TIMESTAMP
 );
 
@@ -33,7 +31,6 @@ CREATE INDEX idx_like_list_is_deleted ON like_list(is_deleted);
 
 -- Stored Procedures
 
--- 新增喜好金融商品（Transaction：寫入 product + like_list）
 CREATE OR REPLACE FUNCTION sp_insert_like(
     p_user_id           VARCHAR,
     p_product_name      VARCHAR,
@@ -47,9 +44,17 @@ DECLARE
     v_total_fee  DECIMAL(18, 4);
     v_total_amt  DECIMAL(18, 4);
 BEGIN
-    INSERT INTO product (product_name, price, fee_rate)
-    VALUES (p_product_name, p_price, p_fee_rate)
-    RETURNING no INTO v_product_no;
+    SELECT no INTO v_product_no
+    FROM product
+    WHERE product_name = p_product_name
+      AND price = p_price
+      AND fee_rate = p_fee_rate;
+
+    IF NOT FOUND THEN
+        INSERT INTO product (product_name, price, fee_rate)
+        VALUES (p_product_name, p_price, p_fee_rate)
+        RETURNING no INTO v_product_no;
+    END IF;
 
     v_total_amt := p_price * p_purchase_quantity;
     v_total_fee := v_total_amt * p_fee_rate;
@@ -62,7 +67,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 查詢使用者喜好清單（排除軟刪除）
 CREATE OR REPLACE FUNCTION sp_get_likes_by_user(
     p_user_id VARCHAR
 ) RETURNS TABLE(
@@ -99,24 +103,35 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 軟刪除喜好金融商品
 CREATE OR REPLACE FUNCTION sp_delete_like(
     p_sn BIGINT
 ) RETURNS VOID AS $$
+DECLARE
+    v_product_no BIGINT;
+    v_ref_count  INT;
 BEGIN
-    UPDATE like_list
-    SET is_deleted = TRUE,
-        deleted_at = NOW()
-    WHERE sn = p_sn
-      AND is_deleted = FALSE;
+    SELECT product_no INTO v_product_no
+    FROM like_list WHERE sn = p_sn AND is_deleted = FALSE;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Like not found: %', p_sn;
     END IF;
+
+    UPDATE like_list
+    SET is_deleted = TRUE,
+        deleted_at = NOW()
+    WHERE sn = p_sn;
+
+    SELECT COUNT(*) INTO v_ref_count
+    FROM like_list
+    WHERE product_no = v_product_no AND is_deleted = FALSE;
+
+    IF v_ref_count = 0 THEN
+        DELETE FROM product WHERE no = v_product_no;
+    END IF;
 END;
 $$ LANGUAGE plpgsql;
 
--- 更新喜好金融商品（Transaction：同時更新 product + like_list）
 CREATE OR REPLACE FUNCTION sp_update_like(
     p_sn                BIGINT,
     p_product_name      VARCHAR,
