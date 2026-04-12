@@ -1,4 +1,4 @@
-package com.bank.demo.config;
+package com.bank.demo.security;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
