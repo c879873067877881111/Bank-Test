@@ -1,18 +1,18 @@
 package com.bank.demo.dao.impl;
 
 import com.bank.demo.dao.LikeListDao;
-import com.bank.demo.dao.LikeListRowMapper;
+import com.bank.demo.rowmapper.LikeListRowMapper;
 import com.bank.demo.model.dto.LikeListResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Repository
+@Component
 @RequiredArgsConstructor
 public class LikeListDaoImpl implements LikeListDao {
 

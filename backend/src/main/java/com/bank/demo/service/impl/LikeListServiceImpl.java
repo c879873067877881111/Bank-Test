@@ -5,12 +5,12 @@ import com.bank.demo.model.dto.LikeListRequest;
 import com.bank.demo.model.dto.LikeListResponse;
 import com.bank.demo.service.LikeListService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-@Service
+@Component
 @RequiredArgsConstructor
 public class LikeListServiceImpl implements LikeListService {
 
@@ -19,7 +19,7 @@ public class LikeListServiceImpl implements LikeListService {
     private static final String DEFAULT_USER_ID = "A123456789";
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Long add(LikeListRequest request) {
         return likeListDao.insert(
                 DEFAULT_USER_ID,
@@ -37,13 +37,13 @@ public class LikeListServiceImpl implements LikeListService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long sn) {
         likeListDao.delete(sn);
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void update(Long sn, LikeListRequest request) {
         likeListDao.update(
                 sn,

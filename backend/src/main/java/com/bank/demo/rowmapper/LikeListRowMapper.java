@@ -1,4 +1,4 @@
-package com.bank.demo.dao;
+package com.bank.demo.rowmapper;
 
 import com.bank.demo.model.dto.LikeListResponse;
 import org.springframework.jdbc.core.RowMapper;
