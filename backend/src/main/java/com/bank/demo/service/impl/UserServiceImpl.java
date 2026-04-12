@@ -3,11 +3,11 @@ package com.bank.demo.service.impl;
 import com.bank.demo.dao.UserDao;
 import com.bank.demo.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
-@Service
+@Component
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 

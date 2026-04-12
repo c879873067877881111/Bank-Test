@@ -1,4 +1,4 @@
-package com.bank.demo.config;
+package com.bank.demo.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
