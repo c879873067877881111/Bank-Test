@@ -7,7 +7,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.HtmlUtils;
 
-import java.io.IOException;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,8 +24,35 @@ public class XssFilter implements Filter {
 
     private static class XssRequestWrapper extends HttpServletRequestWrapper {
 
-        public XssRequestWrapper(HttpServletRequest request) {
+        private byte[] body;
+
+        public XssRequestWrapper(HttpServletRequest request) throws IOException {
             super(request);
+            String contentType = request.getContentType();
+            if (contentType != null && contentType.contains("application/json")) {
+                InputStream is = request.getInputStream();
+                String raw = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                String escaped = HtmlUtils.htmlEscape(raw);
+                body = escaped.getBytes(StandardCharsets.UTF_8);
+            }
+        }
+
+        @Override
+        public ServletInputStream getInputStream() throws IOException {
+            if (body == null) return super.getInputStream();
+            ByteArrayInputStream bais = new ByteArrayInputStream(body);
+            return new ServletInputStream() {
+                @Override public int read() { return bais.read(); }
+                @Override public boolean isFinished() { return bais.available() == 0; }
+                @Override public boolean isReady() { return true; }
+                @Override public void setReadListener(ReadListener listener) {}
+            };
+        }
+
+        @Override
+        public BufferedReader getReader() throws IOException {
+            if (body == null) return super.getReader();
+            return new BufferedReader(new InputStreamReader(new ByteArrayInputStream(body), StandardCharsets.UTF_8));
         }
 
         @Override
