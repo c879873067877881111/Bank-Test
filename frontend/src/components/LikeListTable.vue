@@ -32,23 +32,34 @@ const hasActiveFilter = computed(() => {
   return searchName.value.trim() || priceMin.value || priceMax.value || feeRateFilter.value !== 'all'
 })
 
+// 價格區間驗證：最高價必須 >= 最低價
+const priceRangeInvalid = computed(() => {
+  if (priceMin.value === '' || priceMax.value === '') return false
+  return Number(priceMax.value) < Number(priceMin.value)
+})
+
+// 前端篩選（產品名稱、價格區間、手續費率）
 const filteredLikes = computed(() => {
   let result = likes.value
 
+  // 產品名稱：關鍵字模糊搜尋（不分大小寫）
   const keyword = searchName.value.trim().toLowerCase()
   if (keyword) {
     result = result.filter(item => item.productName.toLowerCase().includes(keyword))
   }
 
+  // 價格區間：最高價 < 最低價時忽略最高價條件
   const min = priceMin.value === '' ? null : Number(priceMin.value)
   const max = priceMax.value === '' ? null : Number(priceMax.value)
+  const validRange = min !== null && max !== null ? max >= min : true
   if (min !== null) {
     result = result.filter(item => Number(item.price) >= min)
   }
-  if (max !== null) {
+  if (max !== null && validRange) {
     result = result.filter(item => Number(item.price) <= max)
   }
 
+  // 手續費率：依區間分類篩選
   if (feeRateFilter.value !== 'all') {
     result = result.filter(item => {
       const rate = Number(item.feeRate) * 100
@@ -62,6 +73,7 @@ const filteredLikes = computed(() => {
   return result
 })
 
+// 清除所有篩選條件
 function clearFilters() {
   searchName.value = ''
   priceMin.value = ''
@@ -69,6 +81,7 @@ function clearFilters() {
   feeRateFilter.value = 'all'
 }
 
+// 價格輸入過濾：只允許數字和小數點
 function filterPriceInput(field, e) {
   let val = e.target.value.replace(/[^\d.]/g, '')
   const parts = val.split('.')
@@ -148,8 +161,9 @@ defineExpose({ fetchLikes })
         <div class="filter-control filter-range">
           <input :value="priceMin" type="text" inputmode="decimal" class="filter-input filter-input--short" placeholder="最低價" @input="filterPriceInput('min', $event)" />
           <span class="range-separator">～</span>
-          <input :value="priceMax" type="text" inputmode="decimal" class="filter-input filter-input--short" placeholder="最高價" @input="filterPriceInput('max', $event)" />
+          <input :value="priceMax" type="text" inputmode="decimal" class="filter-input filter-input--short" :class="{ 'input-error': priceRangeInvalid }" placeholder="最高價" @input="filterPriceInput('max', $event)" />
         </div>
+        <span v-if="priceRangeInvalid" class="range-error">最高價必須大於或等於最低價</span>
       </div>
       <div class="filter-row">
         <div class="filter-label">
@@ -271,6 +285,9 @@ defineExpose({ fetchLikes })
 .filter-range { display: flex; align-items: center; gap: 8px; }
 .filter-input--short { width: 160px; flex: none; }
 .range-separator { color: var(--text-light); font-size: 14px; }
+.range-error { color: var(--danger); font-size: 12px; margin-left: 8px; white-space: nowrap; }
+.input-error { border-color: var(--danger) !important; }
+.input-error:focus { box-shadow: 0 0 0 2px rgba(217, 83, 79, 0.2) !important; }
 .filter-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .filter-tag { padding: 5px 16px; border: 1px solid var(--border); border-radius: 20px; font-size: 13px; background: var(--bg-white); color: var(--text); cursor: pointer; transition: all 0.2s; }
 .filter-tag:hover { border-color: var(--primary); color: var(--primary-dark); }
