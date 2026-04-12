@@ -17,6 +17,7 @@ const form = ref({
 })
 const errorMsg = ref('')
 
+// 彈窗開啟時，將原始資料填入表單
 watch(() => props.item, (val) => {
   if (val) {
     form.value = {
@@ -29,6 +30,7 @@ watch(() => props.item, (val) => {
   }
 }, { immediate: true })
 
+// 手續費率即時換算百分比顯示
 const feeRatePercent = computed(() => {
   const val = parseFloat(form.value.feeRate)
   if (isNaN(val) || val <= 0 || val > 1) return ''
@@ -36,6 +38,7 @@ const feeRatePercent = computed(() => {
   return pct % 1 === 0 ? pct + '%' : pct.toFixed(2).replace(/\.?0+$/, '') + '%'
 })
 
+// 輸入過濾：即時過濾不合法字元，防止 XSS
 function onFilterProductName(e) {
   form.value.productName = filterProductName(e.target.value)
 }
@@ -50,6 +53,7 @@ function onFilterQuantity(e) {
   form.value.purchaseQuantity = val === '' ? '' : Number(val)
 }
 
+// 送出前驗證：名稱非空、價格正數、費率 0~1、數量正整數
 function handleConfirm() {
   errorMsg.value = ''
 
@@ -70,12 +74,14 @@ function handleConfirm() {
   })
 }
 
+// 聚焦時游標移至最後，避免使用者誤改中間數值
 function cursorToEnd(e) {
   const el = e.target
   const len = el.value.length
   el.setSelectionRange(len, len)
 }
 
+// 點擊遮罩關閉彈窗
 function handleOverlayClick(e) {
   if (e.target === e.currentTarget) emit('cancel')
 }
