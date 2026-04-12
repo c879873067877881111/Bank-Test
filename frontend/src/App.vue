@@ -7,12 +7,13 @@ import LikeListForm from './components/LikeListForm.vue'
 import LikeListTable from './components/LikeListTable.vue'
 import ToastContainer from './components/ToastContainer.vue'
 
-const listRef = ref(null)
-const user = ref(null)
+const listRef = ref(null)  // 清單元件參考，用於觸發重新載入
+const user = ref(null)     // 目前登入使用者資訊
 
 const { createLike } = useLikeList()
 const { success, fail } = useToast()
 
+// 頁面載入時取得使用者資訊，顯示於導覽列
 onMounted(async () => {
   try {
     const res = await getCurrentUser()
@@ -22,6 +23,7 @@ onMounted(async () => {
   }
 })
 
+// 新增成功後通知並重新載入清單
 async function onSaved({ data }) {
   try {
     await createLike(data)

@@ -1,7 +1,9 @@
+// 產品名稱過濾：僅允許中英文、數字、空白、括號，防止 XSS 注入
 export function filterProductName(value) {
   return value.replace(/[^a-zA-Z0-9\u4e00-\u9fff\u3400-\u4dbf\s()（）]/g, '')
 }
 
+// 價格過濾：僅允許數字與小數點，最多 4 位小數，去除前導零
 export function filterPrice(value) {
   let val = value.replace(/[^\d.]/g, '')
   const parts = val.split('.')
@@ -14,6 +16,7 @@ export function filterPrice(value) {
   return val
 }
 
+// 手續費率過濾：限制 0~1 範圍，最多 4 位小數
 export function filterFeeRate(value) {
   let val = value.replace(/[^\d.]/g, '')
   if (val.length > 0 && val[0] !== '0' && val[0] !== '1') val = ''
@@ -25,6 +28,7 @@ export function filterFeeRate(value) {
   return val
 }
 
+// 購買數量過濾：僅允許正整數，排除 0
 export function filterQuantity(value) {
   let val = value.replace(/[^\d]/g, '')
   if (val === '' || val === '0') return ''
